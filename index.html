@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>크리스마스 종이 인형 극장 | 여자 산타 &amp; 루돌프</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --desk-bg: #cfc9be;
+      --paper-white: #faf7f2;
+      --santa-red: #c93b47;
+      --santa-red-dark: #a62b36;
+      --pine-green: #2f7a57;
+      --ink-dark: #2c2725;
+      --gold: #eab949;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      color: var(--ink-dark);
+      background-color: var(--desk-bg);
+      background-image:
+        radial-gradient(rgba(110, 100, 86, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+        linear-gradient(165deg, #d7d1c6 0%, #c6bfb3 100%);
+      background-size: 20px 20px, 29px 29px, 100% 100%;
+      background-position: 0 0, 10px 10px, 0 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-craft {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    }
+
+    .paper-card {
+      background: var(--paper-white);
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 8px 20px rgba(64, 54, 42, 0.14),
+        0 2px 4px rgba(64, 54, 42, 0.08);
+    }
+
+    /* Warm stone/craft table stage matching reference photo */
+    .craft-table {
+      position: relative;
+      background-color: #cbc4b8;
+      background-image:
+        radial-gradient(rgba(96, 86, 72, 0.16) 1px, transparent 1px),
+        radial-gradient(rgba(255, 253, 248, 0.32) 1px, transparent 1px),
+        radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.35) 0%, rgba(186, 178, 165, 0.25) 100%);
+      background-size: 16px 16px, 23px 23px, 100% 100%;
+      border: 4px solid #faf7f2;
+      box-shadow:
+        0 14px 34px rgba(56, 46, 36, 0.18),
+        inset 0 2px 14px rgba(72, 62, 50, 0.12);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .cutout-shadow {
+      filter: drop-shadow(0px 8px 6px rgba(52, 42, 32, 0.24)) drop-shadow(0px 2px 1px rgba(52, 42, 32, 0.14));
+    }
+
+    .hand-shadow {
+      filter: drop-shadow(0px 10px 10px rgba(45, 35, 26, 0.25));
+    }
+
+    .key-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: #faf7f2;
+      border: 2px solid #d7cfc2;
+      box-shadow: 0 3px 0 #c5bba9;
+      font-weight: 700;
+      font-size: 13px;
+      color: #3a322e;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-cap.pressed,
+    .key-cap:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c5bba9;
+      background: #c93b47;
+      border-color: #a62b36;
+      color: #ffffff;
+    }
+
+    .key-cap-rudolph.pressed,
+    .key-cap-rudolph:active {
+      background: #2f7a57;
+      border-color: #235e43;
+      color: #ffffff;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body class="py-4 px-3 sm:px-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#faf7f2] border border-[#dfd7cb] text-xs font-semibold text-[#a62b36] shadow-sm mb-1">
+          <span>Craft Templates</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2f7a57]"></span>
+          <span>Christmas Doll</span>
+        </div>
+        <h1 class="font-craft text-2xl sm:text-3xl text-[#2c2725] tracking-tight">
+          손으로 움직이는 종이 인형 — 여자 산타 &amp; 루돌프
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="autoDanceBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#c93b47] text-white hover:bg-[#a62b36] active:scale-95 transition shadow-sm">
+          자동 춤: 켜짐
+        </button>
+        <button id="musicBtn" type="button"
+          class="paper-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-[#fffdf9] active:scale-95 transition">
+          <span id="musicIcon">🔇</span>
+          <span id="musicLabel">캐롤 켜기</span>
+        </button>
+        <button id="snowBurstBtn" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f7a57] text-white hover:bg-[#246346] active:scale-95 transition shadow-sm">
+          눈꽃 팡!
+        </button>
+        <button id="resetBtn" type="button"
+          class="paper-card px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#574d45] hover:bg-[#fffdf9] active:scale-95 transition">
+          위치 초기화
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Craft Desk Stage -->
+    <section class="craft-table rounded-3xl relative w-full" style="height: 490px;">
+      <canvas id="fxCanvas"></canvas>
+
+      <!-- Subtle Reference-style Title Overlay on Desk -->
+      <div class="absolute top-4 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full px-4">
+        <p class="text-xs sm:text-sm font-medium text-[#3b342f]/80 tracking-wide">Craft Templates</p>
+        <p id="stageTitle" class="font-craft text-2xl sm:text-3xl text-white tracking-wider"
+          style="text-shadow: 0 2px 6px rgba(44, 39, 37, 0.35), -1px -1px 0 rgba(44,39,37,0.35), 1px -1px 0 rgba(44,39,37,0.35), -1px 1px 0 rgba(44,39,37,0.35), 1px 1px 0 rgba(44,39,37,0.35);">
+          Christmas Doll
+        </p>
+      </div>
+
+      <!-- Full Stage SVG: Hands + Articulated Paper Dolls -->
+      <svg id="stageSvg" viewBox="0 0 920 490" class="w-full h-full block relative z-10" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <!-- Green-and-white striped cuff pattern (left hand like reference photo!) -->
+          <pattern id="stripedSleeve" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
+            <rect width="12" height="12" fill="#f3f1ec" />
+            <rect width="4" height="12" fill="#4f7c61" />
+          </pattern>
+          <!-- Soft skin gradients -->
+          <linearGradient id="leftHandGrad" x1="0%" y1="0%" x2="100%" y2="30%">
+            <stop offset="0%" stop-color="#e5b59f" />
+            <stop offset="60%" stop-color="#efc3ae" />
+            <stop offset="100%" stop-color="#dfa992" />
+          </linearGradient>
+          <linearGradient id="rightHandGrad" x1="100%" y1="0%" x2="0%" y2="30%">
+            <stop offset="0%" stop-color="#e4b39d" />
+            <stop offset="60%" stop-color="#eec1ac" />
+            <stop offset="100%" stop-color="#dda78f" />
+          </linearGradient>
+        </defs>
+
+        <!-- ==================== LEFT HAND (Holding Female Santa) ==================== -->
+        <g id="leftHandGroup" class="hand-shadow">
+          <!-- Forearm & striped sleeve extending cleanly from left edge -->
+          <path id="leftForearmPath" d="M -80 390 L 180 260" stroke="#e4b39d" stroke-width="62" stroke-linecap="round" fill="none" />
+          <path id="leftSleevePath" d="M -95 405 L 90 315" stroke="url(#stripedSleeve)" stroke-width="76" stroke-linecap="butt" fill="none" />
+          <path id="leftSleeveEdge" d="M -95 405 L 90 315" stroke="rgba(44,39,37,0.14)" stroke-width="76" stroke-dasharray="0 198 6 200" fill="none" />
+
+          <!-- Hand palm & back fingers positioned behind Female Santa -->
+          <g id="leftPalm">
+            <!-- Back fingers gripping behind doll -->
+            <ellipse cx="-20" cy="-12" rx="34" ry="15" transform="rotate(-14 -20 -12)" fill="#dfa891" />
+            <ellipse cx="-14" cy="4" rx="32" ry="14" transform="rotate(-6 -14 4)" fill="#e7b7a1" />
+            <ellipse cx="-18" cy="18" rx="28" ry="13" transform="rotate(6 -18 18)" fill="#dfa891" />
+            <!-- Palm -->
+            <ellipse cx="-44" cy="8" rx="36" ry="28" transform="rotate(-16 -44 8)" fill="url(#leftHandGrad)" />
+          </g>
+        </g>
+
+        <!-- ==================== RIGHT HAND (Holding Rudolph) ==================== -->
+        <g id="rightHandGroup" class="hand-shadow">
+          <!-- Forearm extending from right edge -->
+          <path id="rightForearmPath" d="M 1000 410 L 730 280" stroke="#e3b29c" stroke-width="60" stroke-linecap="round" fill="none" />
+          <path id="rightSleevePath" d="M 1015 425 L 860 345" stroke="#5a6560" stroke-width="74" stroke-linecap="butt" fill="none" />
+
+          <!-- Hand palm & back fingers positioned behind Rudolph -->
+          <g id="rightPalm">
+            <ellipse cx="20" cy="-10" rx="34" ry="15" transform="rotate(14 20 -10)" fill="#dfa891" />
+            <ellipse cx="14" cy="6" rx="32" ry="14" transform="rotate(6 14 6)" fill="#e7b7a1" />
+            <ellipse cx="18" cy="20" rx="28" ry="13" transform="rotate(-6 18 20)" fill="#dfa891" />
+            <ellipse cx="44" cy="10" rx="36" ry="28" transform="rotate(16 44 10)" fill="url(#rightHandGrad)" />
+          </g>
+        </g>
+
+        <!-- ==================== FEMALE SANTA PAPER DOLL (WASD) ==================== -->
+        <g id="santaRoot" class="cutout-shadow" transform="translate(295, 250)">
+          <!-- Lower Body: Skirt + Belt + Boots -->
+          <g id="sLegs">
+            <!-- White die-cut paper border -->
+            <path d="M -56 18 Q 0 6 56 18 L 66 64 Q 58 70 43 70 L 53 94 Q 56 106 36 108 L 16 106 Q 8 102 6 88 L 2 76 L -2 76 L -6 88 Q -8 102 -16 106 L -36 108 Q -56 106 -53 94 L -43 70 Q -58 70 -66 64 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="11" stroke-linejoin="round" />
+            <!-- Boots -->
+            <path d="M -34 64 L -45 96 Q -47 103 -34 103 L -17 101 Q -12 97 -9 70 Z" fill="#2c2725" />
+            <path d="M 34 64 L 45 96 Q 47 103 34 103 L 17 101 Q 12 97 9 70 Z" fill="#2c2725" />
+            <!-- Paper tab crease -->
+            <path d="M -18 72 L 18 72" stroke="#857b70" stroke-width="1.6" stroke-dasharray="3 2" />
+            <!-- Flared Red Santa Skirt -->
+            <path d="M -50 20 Q 0 12 50 20 L 62 62 Q 0 74 -62 62 Z" fill="#c93b47" />
+            <!-- Soft White/Pink Fur Trim at bottom of skirt -->
+            <path d="M -61 54 Q 0 65 61 54 L 63 64 Q 0 76 -63 64 Z" fill="#f7e3e1" />
+            <!-- Black Belt & Gold Buckle -->
+            <path d="M -51 22 Q 0 15 51 22 L 53 33 Q 0 26 -53 33 Z" fill="#2c2725" />
+            <rect x="-10" y="16" width="20" height="15" rx="3" fill="#eab949" stroke="#2c2725" stroke-width="1.5" />
+            <rect x="-5" y="20" width="10" height="7" rx="1" fill="#2c2725" />
+          </g>
+
+          <!-- Accordion / Spring Paper Torso Strip (visible fold like reference photo!) -->
+          <g id="sSpring">
+            <path d="M -26 -24 L 26 -24 L 23 19 L -23 19 Z" fill="#a89e8e" stroke="#6d6459" stroke-width="1.5" />
+            <path d="M -23 -22 L 23 -22 L 20 17 L -20 17 Z" fill="#cdc4b5" />
+            <line x1="-21" y1="-3" x2="21" y2="-3" stroke="#8e8476" stroke-width="1.6" stroke-dasharray="4 3" />
+          </g>
+
+          <!-- Left Arm (Separate flapping paper piece) -->
+          <g id="sLeftArm">
+            <path d="M -25 -22 L -78 -36 Q -96 -36 -97 -20 Q -97 -4 -78 -2 L -29 6 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="10" stroke-linejoin="round" />
+            <path d="M -27 -18 L -67 -29 L -72 -4 L -30 3 Z" fill="#c93b47" />
+            <rect x="-69" y="-30" width="11" height="27" rx="4" transform="rotate(14 -64 -17)" fill="#f4d4d2" />
+            <path d="M -69 -30 Q -89 -34 -92 -20 Q -94 -6 -74 -5 Z" fill="#c93b47" />
+          </g>
+
+          <!-- Right Arm (Separate flapping paper piece) -->
+          <g id="sRightArm">
+            <path d="M 25 -22 L 78 -36 Q 96 -36 97 -20 Q 97 -4 78 -2 L 29 6 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="10" stroke-linejoin="round" />
+            <path d="M 27 -18 L 67 -29 L 72 -4 L 30 3 Z" fill="#c93b47" />
+            <rect x="58" y="-30" width="11" height="27" rx="4" transform="rotate(-14 63 -17)" fill="#f4d4d2" />
+            <path d="M 69 -30 Q 89 -34 92 -20 Q 94 -6 74 -5 Z" fill="#c93b47" />
+          </g>
+
+          <!-- Head (Separate die-cut paper piece) -->
+          <g id="sHead">
+            <!-- Crisp White Die-cut Border -->
+            <circle cx="0" cy="-136" r="16" fill="#faf7f2" stroke="#faf7f2" stroke-width="10" />
+            <circle cx="-56" cy="-48" r="18" fill="#faf7f2" stroke="#faf7f2" stroke-width="10" />
+            <circle cx="56" cy="-48" r="18" fill="#faf7f2" stroke="#faf7f2" stroke-width="10" />
+            <ellipse cx="0" cy="-68" rx="60" ry="55" fill="#faf7f2" stroke="#faf7f2" stroke-width="12" />
+
+            <!-- Cute Twin Hair Buns -->
+            <circle cx="-55" cy="-48" r="16" fill="#7c533c" />
+            <circle cx="55" cy="-48" r="16" fill="#7c533c" />
+            <circle cx="-48" cy="-61" r="5" fill="#c93b47" />
+            <circle cx="48" cy="-61" r="5" fill="#c93b47" />
+
+            <!-- Face -->
+            <ellipse cx="0" cy="-60" rx="50" ry="42" fill="#fce4d6" />
+            <!-- Soft Hair Bangs -->
+            <path d="M -47 -72 Q -24 -92 0 -82 Q 24 -92 47 -72 Q 32 -94 0 -96 Q -32 -94 -47 -72 Z" fill="#7c533c" />
+
+            <!-- Santa Hat -->
+            <path d="M -52 -86 Q -38 -132 0 -134 Q 38 -132 52 -86 Z" fill="#c93b47" />
+            <!-- Hat Soft Pinkish-White Fur Trim -->
+            <rect x="-57" y="-96" width="114" height="19" rx="9.5" fill="#f6dedc" />
+            <!-- Hat Pom-pom -->
+            <circle cx="0" cy="-136" r="14" fill="#f6dedc" />
+            <!-- Tiny Holly Accent -->
+            <ellipse cx="32" cy="-96" rx="8" ry="4.5" transform="rotate(-24 32 -96)" fill="#2f7a57" />
+            <circle cx="25" cy="-94" r="3.6" fill="#c93b47" />
+
+            <!-- Rosy Cheeks -->
+            <ellipse cx="-26" cy="-50" rx="11" ry="6.5" fill="#efa3a3" opacity="0.72" />
+            <ellipse cx="26" cy="-50" rx="11" ry="6.5" fill="#efa3a3" opacity="0.72" />
+            <!-- Cute Dot Eyes + Lashes -->
+            <circle cx="-16" cy="-57" r="3.6" fill="#2c2725" />
+            <circle cx="16" cy="-57" r="3.6" fill="#2c2725" />
+            <line x1="-21" y1="-61" x2="-18" y2="-59" stroke="#2c2725" stroke-width="1.6" stroke-linecap="round" />
+            <line x1="21" y1="-61" x2="18" y2="-59" stroke="#2c2725" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Nose & Smile -->
+            <circle cx="0" cy="-53" r="2.7" fill="#e59a95" />
+            <path d="M -6 -47 Q 0 -41 6 -47" fill="none" stroke="#2c2725" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- ==================== RUDOLPH PAPER DOLL (ARROW KEYS) ==================== -->
+        <g id="rudolphRoot" class="cutout-shadow" transform="translate(625, 270)">
+          <!-- Lower Body: Green Collar + Gold Bell + Legs & Hooves (matching reference photo!) -->
+          <g id="rLegs">
+            <!-- White die-cut paper border -->
+            <path d="M -58 14 Q 0 -2 58 14 Q 68 38 46 56 L 60 88 Q 62 102 42 104 L 22 100 Q 12 94 8 76 L 4 68 L -4 68 L -8 76 Q -12 94 -22 100 L -42 104 Q -62 102 -60 88 L -46 56 Q -68 38 -58 14 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="11" stroke-linejoin="round" />
+            <!-- Paper fold tab line -->
+            <path d="M -18 68 L 18 68" stroke="#857b70" stroke-width="1.6" stroke-dasharray="3 2" />
+            <!-- Reindeer Legs -->
+            <path d="M -42 46 L -54 90 Q -55 98 -42 98 L -22 95 Q -15 88 -10 62 Z" fill="#a87c65" />
+            <path d="M 42 46 L 54 90 Q 55 98 42 98 L 22 95 Q 15 88 10 62 Z" fill="#a87c65" />
+            <!-- Light Beige Hooves -->
+            <path d="M -52 82 L -55 92 Q -55 98 -42 98 L -22 95 L -20 84 Z" fill="#d3c8bc" />
+            <path d="M 52 82 L 55 92 Q 55 98 42 98 L 22 95 L 20 84 Z" fill="#d3c8bc" />
+            <!-- Rounded Reindeer Belly -->
+            <path d="M -54 22 Q 0 8 54 22 Q 62 56 0 64 Q -62 56 -54 22 Z" fill="#a87c65" />
+            <!-- Festive Green Collar -->
+            <path d="M -53 18 Q 0 2 53 18 L 56 32 Q 0 18 -56 32 Z" fill="#2f7a57" />
+            <!-- Cute Gold Bell -->
+            <path d="M -9 22 Q 0 16 9 22 L 12 34 Q 0 38 -12 34 Z" fill="#eab949" />
+            <circle cx="0" cy="36" r="3.5" fill="#d39e2b" />
+          </g>
+
+          <!-- Accordion / Spring Paper Torso Strip -->
+          <g id="rSpring">
+            <path d="M -26 -24 L 26 -24 L 23 18 L -23 18 Z" fill="#a89e8e" stroke="#6d6459" stroke-width="1.5" />
+            <path d="M -23 -22 L 23 -22 L 20 16 L -20 16 Z" fill="#cdc4b5" />
+            <line x1="-21" y1="-3" x2="21" y2="-3" stroke="#8e8476" stroke-width="1.6" stroke-dasharray="4 3" />
+          </g>
+
+          <!-- Left Arm (Brown arm with beige cuff, matching reference photo!) -->
+          <g id="rLeftArm">
+            <path d="M -25 -20 L -82 -26 Q -94 -24 -94 -8 Q -94 8 -80 8 L -27 6 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="10" stroke-linejoin="round" />
+            <path d="M -28 -16 L -74 -21 L -74 3 L -28 2 Z" fill="#a87c65" />
+            <rect x="-89" y="-21" width="17" height="24" rx="5" fill="#d3c8bc" />
+          </g>
+
+          <!-- Right Arm -->
+          <g id="rRightArm">
+            <path d="M 25 -20 L 82 -26 Q 94 -24 94 -8 Q 94 8 80 8 L 27 6 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="10" stroke-linejoin="round" />
+            <path d="M 28 -16 L 74 -21 L 74 3 L 28 2 Z" fill="#a87c65" />
+            <rect x="72" y="-21" width="17" height="24" rx="5" fill="#d3c8bc" />
+          </g>
+
+          <!-- Rudolph Head (Directly modeled on image_a5a0e1.png!) -->
+          <g id="rHead">
+            <!-- Crisp White Die-cut Border around antlers, ears, and round head -->
+            <!-- Left Antler backing -->
+            <path d="M -28 -106 L -34 -138 Q -32 -148 -22 -142 L -16 -124 L -6 -134 Q 2 -136 0 -124 L -12 -106 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="12" stroke-linejoin="round" />
+            <!-- Right Antler backing -->
+            <path d="M 28 -106 L 34 -138 Q 32 -148 22 -142 L 16 -124 L 6 -134 Q -2 -136 0 -124 L 12 -106 Z"
+              fill="#faf7f2" stroke="#faf7f2" stroke-width="12" stroke-linejoin="round" />
+            <!-- Ears backing -->
+            <ellipse cx="-58" cy="-94" rx="18" ry="12" transform="rotate(-24 -58 -94)" fill="#faf7f2" stroke="#faf7f2" stroke-width="12" />
+            <ellipse cx="58" cy="-94" rx="18" ry="12" transform="rotate(24 58 -94)" fill="#faf7f2" stroke="#faf7f2" stroke-width="12" />
+            <!-- Main Head backing -->
+            <ellipse cx="0" cy="-68" rx="60" ry="50" fill="#faf7f2" stroke="#faf7f2" stroke-width="12" />
+
+            <!-- Antlers (Soft Beige-Gray) -->
+            <path d="M -26 -104 L -32 -136 Q -30 -144 -22 -139 L -16 -122 L -7 -131 Q -1 -133 -3 -123 L -12 -104 Z" fill="#beb6ac" />
+            <path d="M 26 -104 L 32 -136 Q 30 -144 22 -139 L 16 -122 L 7 -131 Q 1 -133 3 -123 L 12 -104 Z" fill="#beb6ac" />
+
+            <!-- Ears -->
+            <ellipse cx="-57" cy="-94" rx="16" ry="10" transform="rotate(-24 -57 -94)" fill="#8c634f" />
+            <ellipse cx="-56" cy="-93" rx="9" ry="5" transform="rotate(-24 -56 -93)" fill="#d6b4a4" />
+            <ellipse cx="57" cy="-94" rx="16" ry="10" transform="rotate(24 57 -94)" fill="#8c634f" />
+            <ellipse cx="56" cy="-93" rx="9" ry="5" transform="rotate(24 56 -93)" fill="#d6b4a4" />
+
+            <!-- Round Brown Head -->
+            <ellipse cx="0" cy="-68" rx="56" ry="46" fill="#a87c65" />
+
+            <!-- Rosy Cheeks -->
+            <ellipse cx="-26" cy="-58" rx="9" ry="5.5" fill="#d98782" opacity="0.55" />
+            <ellipse cx="26" cy="-58" rx="9" ry="5.5" fill="#d98782" opacity="0.55" />
+
+            <!-- Cute Dot Eyes -->
+            <circle cx="-18" cy="-66" r="3.8" fill="#2c2725" />
+            <circle cx="18" cy="-66" r="3.8" fill="#2c2725" />
+
+            <!-- Iconic Red Rudolph Nose -->
+            <ellipse cx="0" cy="-60" rx="6.5" ry="5.5" fill="#c93b47" />
+            <circle cx="-2" cy="-62" r="1.6" fill="#f3a5ab" opacity="0.7" />
+
+            <!-- Tiny Happy Smile -->
+            <path d="M -6 -49 Q 0 -43 6 -49" fill="none" stroke="#2c2725" stroke-width="2.3" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- ==================== FRONT THUMBS (Gripping over the paper edge!) ==================== -->
+        <g id="leftThumbGroup" class="pointer-events-none">
+          <ellipse cx="0" cy="0" rx="22" ry="11" transform="rotate(-18)" fill="#f0c4b0" stroke="rgba(140,95,75,0.22)" stroke-width="1.5" />
+          <ellipse cx="10" cy="-2" rx="6" ry="5" transform="rotate(-18)" fill="#f8d9cb" opacity="0.7" />
+        </g>
+
+        <g id="rightThumbGroup" class="pointer-events-none">
+          <ellipse cx="0" cy="0" rx="22" ry="11" transform="rotate(18)" fill="#f0c4b0" stroke="rgba(140,95,75,0.22)" stroke-width="1.5" />
+          <ellipse cx="-10" cy="-2" rx="6" ry="5" transform="rotate(18)" fill="#f8d9cb" opacity="0.7" />
+        </g>
+      </svg>
+
+      <!-- Bottom Keyboard Hint Bar -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-4 px-4 py-1.5 rounded-full bg-[#faf7f2]/92 border border-white shadow-sm text-xs font-semibold text-[#4a413b]">
+        <span><strong class="text-[#c93b47]">여자 산타:</strong> W A S D</span>
+        <span class="text-[#c6bcb0]">|</span>
+        <span><strong class="text-[#2f7a57]">루돌프:</strong> ↑ ↓ ← →</span>
+        <span class="hidden sm:inline text-[#c6bcb0]">|</span>
+        <span class="hidden sm:inline"><strong>Space:</strong> 함께 흔들기</span>
+      </div>
+    </section>
+
+    <!-- Controls & On-screen Pad (for mouse/touch + visual key feedback) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Female Santa Controls (WASD) -->
+      <div class="paper-card rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fae8ea] text-[#a62b36] mb-1">
+            왼손 조종 · WASD
+          </span>
+          <h2 class="font-bold text-base text-[#2c2725]">여자 산타 움직이기</h2>
+          <p class="text-xs text-[#6e6359] mt-0.5">키보드 W, A, S, D를 누르거나 버튼을 길게 눌러 왼손으로 흔들어 보세요.</p>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <button type="button" data-key="KeyW" class="key-cap">W</button>
+          <div class="flex gap-1.5">
+            <button type="button" data-key="KeyA" class="key-cap">A</button>
+            <button type="button" data-key="KeyS" class="key-cap">S</button>
+            <button type="button" data-key="KeyD" class="key-cap">D</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rudolph Controls (Arrow Keys) -->
+      <div class="paper-card rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#e6f3ec] text-[#246346] mb-1">
+            오른손 조종 · 방향키
+          </span>
+          <h2 class="font-bold text-base text-[#2c2725]">루돌프 움직이기</h2>
+          <p class="text-xs text-[#6e6359] mt-0.5">키보드 방향키(↑ ↓ ← →)를 누르거나 버튼을 눌러 오른손으로 움직여 보세요.</p>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <button type="button" data-key="ArrowUp" class="key-cap key-cap-rudolph">↑</button>
+          <div class="flex gap-1.5">
+            <button type="button" data-key="ArrowLeft" class="key-cap key-cap-rudolph">←</button>
+            <button type="button" data-key="ArrowDown" class="key-cap key-cap-rudolph">↓</button>
+            <button type="button" data-key="ArrowRight" class="key-cap key-cap-rudolph">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // --- Stage & Puppet Physics State ---
+    const STAGE_W = 920;
+    const STAGE_H = 490;
+
+    const keys = {
+      KeyW: false, KeyA: false, KeyS: false, KeyD: false,
+      ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
+    };
+
+    const appState = {
+      autoDance: true,
+      musicOn: false,
+      phase: 0,
+      shakeBoost: 0,
+    };
+
+    // Female Santa state (held by left hand)
+    const santa = {
+      x: 295, y: 245,
+      vx: 0, vy: 0,
+      // Spring-damper physics for paper head wobble!
+      headAngle: 0, headVel: 0,
+      headOffsetY: 0, headVelY: 0,
+      armSwing: 0,
+      baseX: 295, baseY: 245,
+    };
+
+    // Rudolph state (held by right hand)
+    const rudolph = {
+      x: 625, y: 270,
+      vx: 0, vy: 0,
+      headAngle: 0, headVel: 0,
+      headOffsetY: 0, headVelY: 0,
+      armSwing: 0,
+      baseX: 625, baseY: 270,
+    };
+
+    // --- DOM References ---
+    const santaRoot = document.getElementById('santaRoot');
+    const sHead = document.getElementById('sHead');
+    const sLeftArm = document.getElementById('sLeftArm');
+    const sRightArm = document.getElementById('sRightArm');
+    const sSpring = document.getElementById('sSpring');
+    const sLegs = document.getElementById('sLegs');
+
+    const rudolphRoot = document.getElementById('rudolphRoot');
+    const rHead = document.getElementById('rHead');
+    const rLeftArm = document.getElementById('rLeftArm');
+    const rRightArm = document.getElementById('rRightArm');
+    const rSpring = document.getElementById('rSpring');
+    const rLegs = document.getElementById('rLegs');
+
+    const leftForearmPath = document.getElementById('leftForearmPath');
+    const leftSleevePath = document.getElementById('leftSleevePath');
+    const leftSleeveEdge = document.getElementById('leftSleeveEdge');
+    const leftPalm = document.getElementById('leftPalm');
+    const leftThumbGroup = document.getElementById('leftThumbGroup');
+
+    const rightForearmPath = document.getElementById('rightForearmPath');
+    const rightSleevePath = document.getElementById('rightSleevePath');
+    const rightPalm = document.getElementById('rightPalm');
+    const rightThumbGroup = document.getElementById('rightThumbGroup');
+
+    const autoDanceBtn = document.getElementById('autoDanceBtn');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+    const snowBurstBtn = document.getElementById('snowBurstBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const keyButtons = document.querySelectorAll('[data-key]');
+
+    // --- Web Audio Carol Music Box ---
+    let audioCtx = null;
+    let musicTimer = null;
+    let noteIdx = 0;
+
+    const melody = [
+      [659.25, 0.45], [659.25, 0.45], [659.25, 0.9],
+      [659.25, 0.45], [659.25, 0.45], [659.25, 0.9],
+      [659.25, 0.45], [783.99, 0.45], [523.25, 0.65], [587.33, 0.25], [659.25, 1.7],
+      [698.46, 0.45], [698.46, 0.45], [698.46, 0.65], [698.46, 0.25],
+      [698.46, 0.45], [659.25, 0.45], [659.25, 0.45], [659.25, 0.45],
+      [659.25, 0.45], [587.33, 0.45], [587.33, 0.45], [659.25, 0.45], [587.33, 0.9], [783.99, 0.9],
+    ];
+
+    function playNote(freq, durSec) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.9);
+      osc.connect(gain);
+      overtone.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + durSec);
+      overtone.stop(now + durSec);
+    }
+
+    function loopMusic() {
+      if (!appState.musicOn) return;
+      const [freq, beats] = melody[noteIdx % melody.length];
+      const dur = beats * 0.5;
+      playNote(freq, dur);
+      noteIdx += 1;
+      clearTimeout(musicTimer);
+      musicTimer = setTimeout(loopMusic, dur * 1000);
+    }
+
+    function toggleMusic() {
+      appState.musicOn = !appState.musicOn;
+      if (appState.musicOn) {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        musicIcon.textContent = '🎵';
+        musicLabel.textContent = '캐롤 끄기';
+        loopMusic();
+      } else {
+        clearTimeout(musicTimer);
+        musicIcon.textContent = '🔇';
+        musicLabel.textContent = '캐롤 켜기';
+      }
+    }
+
+    // --- Paper Snowflakes & Confetti Overlay ---
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeFx() {
+      const rect = fxCanvas.parentElement.getBoundingClientRect();
+      fxCanvas.width = Math.max(1, Math.floor(rect.width));
+      fxCanvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    function spawnBurst(nx, ny, count) {
+      const colors = ['#c93b47', '#2f7a57', '#eab949', '#faf7f2', '#f1c6c4'];
+      const cx = fxCanvas.width * nx;
+      const cy = fxCanvas.height * ny;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.6 + Math.random() * 4;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 2,
+          size: 4.5 + Math.random() * 5.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.16,
+          color: colors[i % colors.length],
+          kind: 'confetti',
+          life: 85 + Math.random() * 40,
+        });
+      }
+    }
+
+    function initSnow() {
+      particles = [];
+      for (let i = 0; i < 20; i++) {
+        particles.push({
+          x: Math.random() * fxCanvas.width,
+          y: Math.random() * fxCanvas.height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: 0.45 + Math.random() * 0.75,
+          size: 3.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.03,
+          color: '#faf7f2',
+          kind: 'snow',
+          life: Infinity,
+        });
+      }
+    }
+
+    function drawParticles() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.kind === 'confetti') {
+          p.vy += 0.08;
+          p.life -= 1;
+          if (p.life <= 0 || p.y > fxCanvas.height + 20) {
+            particles.splice(i, 1);
+            continue;
+          }
+        } else if (p.y > fxCanvas.height + 12) {
+          p.y = -10;
+          p.x = Math.random() * fxCanvas.width;
+        }
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        if (p.kind === 'snow') {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else {
+          fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+        }
+        fxCtx.restore();
+      }
+    }
+
+    // --- Update Hand & Articulated Paper Doll Physics ---
+    function updateCharacter(char, inputX, inputY, dt, phase, isRight) {
+      const speed = 285;
+      const targetVx = inputX * speed;
+      const targetVy = inputY * speed;
+
+      // Smooth acceleration for hand movement
+      const accel = 12;
+      char.vx += (targetVx - char.vx) * Math.min(1, accel * dt);
+      char.vy += (targetVy - char.vy) * Math.min(1, accel * dt);
+
+      // Move position within stage bounds
+      char.x += char.vx * dt;
+      char.y += char.vy * dt;
+
+      const minX = isRight ? 180 : 120;
+      const maxX = isRight ? STAGE_W - 120 : STAGE_W - 180;
+      char.x = Math.max(minX, Math.min(maxX, char.x));
+      char.y = Math.max(155, Math.min(STAGE_H - 115, char.y));
+
+      // Auto dance offset when enabled
+      let danceX = 0;
+      let danceY = 0;
+      let danceTilt = 0;
+      if (appState.autoDance) {
+        const sign = isRight ? -1 : 1;
+        danceX = Math.sin(phase) * 14 * sign;
+        danceY = -Math.abs(Math.sin(phase * 2)) * 12;
+        danceTilt = Math.sin(phase) * 9 * sign;
+      }
+
+      // Spacebar / button shake boost
+      let shakeRot = 0;
+      let shakeY = 0;
+      if (appState.shakeBoost > 0.01) {
+        const w = Math.sin(appState.shakeBoost * Math.PI * 6) * appState.shakeBoost;
+        shakeRot = w * 18 * (isRight ? -1 : 1);
+        shakeY = -Math.abs(w) * 18;
+      }
+
+      // Spring-damper physics on head & spring torso driven by hand acceleration!
+      const springK = 140;
+      const damping = 7.5;
+      const targetAngle = (-char.vx * 0.055) + danceTilt * 1.15 + shakeRot;
+      const targetY = (char.vy * 0.032) + (appState.autoDance ? Math.sin(phase * 2) * 5 : 0);
+
+      char.headVel += (targetAngle - char.headAngle) * springK * dt;
+      char.headVel *= Math.exp(-damping * dt);
+      char.headAngle += char.headVel * dt;
+
+      char.headVelY += (targetY - char.headOffsetY) * springK * dt;
+      char.headVelY *= Math.exp(-damping * dt);
+      char.headOffsetY += char.headVelY * dt;
+
+      // Arm flapping from motion + dance
+      const motionEnergy = Math.min(1.5, Math.hypot(char.vx, char.vy) / 220);
+      const flap = (appState.autoDance ? Math.sin(phase * 2) * 24 : 0)
+        + Math.sin(phase * 4.5) * 26 * motionEnergy
+        + shakeRot * 1.1;
+
+      const drawX = char.x + danceX;
+      const drawY = char.y + danceY + shakeY;
+      const bodyTilt = (char.vx * 0.032) + danceTilt * 0.55 + shakeRot * 0.35;
+
+      return {
+        drawX,
+        drawY,
+        bodyTilt,
+        headAngle: char.headAngle,
+        headOffsetY: char.headOffsetY,
+        flap,
+      };
+    }
+
+    function renderLeftHand(x, y, tilt) {
+      // Grip point on the left side of Female Santa's paper body
+      const gripX = x - 64;
+      const gripY = y - 6;
+      const anchorX = -90;
+      const anchorY = Math.min(STAGE_H + 80, gripY + 150);
+
+      // Interpolate sleeve end 58% of the way from edge to wrist
+      const sleeveEndX = anchorX + (gripX - anchorX) * 0.56;
+      const sleeveEndY = anchorY + (gripY - anchorY) * 0.56;
+
+      leftForearmPath.setAttribute('d', `M ${anchorX} ${anchorY} L ${gripX - 28} ${gripY + 10}`);
+      leftSleevePath.setAttribute('d', `M ${anchorX - 15} ${anchorY + 10} L ${sleeveEndX} ${sleeveEndY}`);
+      leftSleeveEdge.setAttribute('d', `M ${anchorX - 15} ${anchorY + 10} L ${sleeveEndX} ${sleeveEndY}`);
+
+      const handRot = tilt * 0.7 - 8;
+      leftPalm.setAttribute('transform', `translate(${gripX.toFixed(1)}, ${gripY.toFixed(1)}) rotate(${handRot.toFixed(1)})`);
+      // Front thumb lightly pinching the left paper edge
+      leftThumbGroup.setAttribute('transform', `translate(${(gripX + 10).toFixed(1)}, ${(gripY + 10).toFixed(1)}) rotate(${handRot.toFixed(1)})`);
+    }
+
+    function renderRightHand(x, y, tilt) {
+      // Grip point on the right side of Rudolph's paper body
+      const gripX = x + 64;
+      const gripY = y - 2;
+      const anchorX = STAGE_W + 90;
+      const anchorY = Math.min(STAGE_H + 80, gripY + 145);
+
+      const sleeveEndX = anchorX + (gripX - anchorX) * 0.48;
+      const sleeveEndY = anchorY + (gripY - anchorY) * 0.48;
+
+      rightForearmPath.setAttribute('d', `M ${anchorX} ${anchorY} L ${gripX + 28} ${gripY + 10}`);
+      rightSleevePath.setAttribute('d', `M ${anchorX + 15} ${anchorY + 10} L ${sleeveEndX} ${sleeveEndY}`);
+
+      const handRot = tilt * 0.7 + 8;
+      rightPalm.setAttribute('transform', `translate(${gripX.toFixed(1)}, ${gripY.toFixed(1)}) rotate(${handRot.toFixed(1)})`);
+      rightThumbGroup.setAttribute('transform', `translate(${(gripX - 10).toFixed(1)}, ${(gripY + 10).toFixed(1)}) rotate(${handRot.toFixed(1)})`);
+    }
+
+    function applyPaperDoll(root, head, leftArm, rightArm, spring, legs, pose) {
+      root.setAttribute('transform', `translate(${pose.drawX.toFixed(1)}, ${pose.drawY.toFixed(1)}) rotate(${pose.bodyTilt.toFixed(2)})`);
+      head.setAttribute('transform', `translate(${(pose.headAngle * 0.35).toFixed(1)}, ${pose.headOffsetY.toFixed(1)}) rotate(${pose.headAngle.toFixed(2)} 0 -22)`);
+
+      const springScaleY = Math.max(0.82, Math.min(1.24, 1 - pose.headOffsetY * 0.018));
+      const springSkew = Math.max(-22, Math.min(22, pose.headAngle * 0.65));
+      spring.setAttribute('transform', `translate(0, 18) skewX(${springSkew.toFixed(2)}) scale(1, ${springScaleY.toFixed(3)}) translate(0, -18)`);
+
+      leftArm.setAttribute('transform', `rotate(${(-10 + pose.flap).toFixed(2)} -25 -10)`);
+      rightArm.setAttribute('transform', `rotate(${(10 - pose.flap).toFixed(2)} 25 -10)`);
+      legs.setAttribute('transform', `rotate(${(-pose.headAngle * 0.22).toFixed(2)} 0 22)`);
+    }
+
+    // --- Main Animation Loop ---
+    let lastTime = performance.now();
+    let rafId = null;
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      appState.phase += dt * 6.0;
+      if (appState.shakeBoost > 0) {
+        appState.shakeBoost = Math.max(0, appState.shakeBoost - dt * 1.45);
+      }
+
+      const santaInX = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      const santaInY = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0);
+
+      const rudolphInX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+      const rudolphInY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+
+      const sPose = updateCharacter(santa, santaInX, santaInY, dt, appState.phase, false);
+      const rPose = updateCharacter(rudolph, rudolphInX, rudolphInY, dt, appState.phase, true);
+
+      renderLeftHand(sPose.drawX, sPose.drawY, sPose.bodyTilt);
+      renderRightHand(rPose.drawX, rPose.drawY, rPose.bodyTilt);
+
+      applyPaperDoll(santaRoot, sHead, sLeftArm, sRightArm, sSpring, sLegs, sPose);
+      applyPaperDoll(rudolphRoot, rHead, rLeftArm, rRightArm, rSpring, rLegs, rPose);
+
+      drawParticles();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    // --- Keyboard & On-screen Button Handling ---
+    function syncKeyVisual(code, isDown) {
+      const btn = document.querySelector(`[data-key="${code}"]`);
+      if (btn) btn.classList.toggle('pressed', isDown);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code in keys) {
+        e.preventDefault();
+        keys[e.code] = true;
+        syncKeyVisual(e.code, true);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        appState.shakeBoost = 1.0;
+        spawnBurst(0.32, 0.42, 14);
+        spawnBurst(0.68, 0.45, 14);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code in keys) {
+        keys[e.code] = false;
+        syncKeyVisual(e.code, false);
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach((k) => {
+        keys[k] = false;
+        syncKeyVisual(k, false);
+      });
+    });
+
+    keyButtons.forEach((btn) => {
+      const code = btn.dataset.key;
+      const press = (e) => {
+        e.preventDefault();
+        keys[code] = true;
+        syncKeyVisual(code, true);
+      };
+      const release = () => {
+        keys[code] = false;
+        syncKeyVisual(code, false);
+      };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    autoDanceBtn.addEventListener('click', () => {
+      appState.autoDance = !appState.autoDance;
+      autoDanceBtn.textContent = appState.autoDance ? '자동 춤: 켜짐' : '자동 춤: 꺼짐';
+      autoDanceBtn.className = appState.autoDance
+        ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#c93b47] text-white hover:bg-[#a62b36] active:scale-95 transition shadow-sm'
+        : 'paper-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#574d45] hover:bg-[#fffdf9] active:scale-95 transition';
+    });
+
+    musicBtn.addEventListener('click', toggleMusic);
+
+    snowBurstBtn.addEventListener('click', () => {
+      appState.shakeBoost = 0.9;
+      spawnBurst(0.32, 0.35, 22);
+      spawnBurst(0.68, 0.35, 22);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      santa.x = santa.baseX;
+      santa.y = santa.baseY;
+      santa.vx = 0;
+      santa.vy = 0;
+      rudolph.x = rudolph.baseX;
+      rudolph.y = rudolph.baseY;
+      rudolph.vx = 0;
+      rudolph.vy = 0;
+    });
+
+    window.addEventListener('resize', resizeFx);
+
+    // Initialize
+    resizeFx();
+    initSnow();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
