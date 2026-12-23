@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>크리스마스 종이 인형 극장 | 여자 산타 &amp; 루돌프</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,13 +59,26 @@
         radial-gradient(rgba(255, 253, 248, 0.32) 1px, transparent 1px),
         radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.35) 0%, rgba(186, 178, 165, 0.25) 100%);
       background-size: 16px 16px, 23px 23px, 100% 100%;
-      border: 4px solid #faf7f2;
+      border: 3px solid #faf7f2;
       box-shadow:
         0 14px 34px rgba(56, 46, 36, 0.18),
         inset 0 2px 14px rgba(72, 62, 50, 0.12);
       overflow: hidden;
       user-select: none;
       touch-action: none;
+      aspect-ratio: 920 / 490;
+      width: 100%;
+      max-height: 62dvh;
+      min-height: 220px;
+    }
+
+    @media (min-width: 768px) {
+      .craft-table {
+        border-width: 4px;
+        height: 490px;
+        max-height: none;
+        aspect-ratio: auto;
+      }
     }
 
     .cutout-shadow {
@@ -80,19 +93,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 34px;
-      height: 32px;
+      min-width: 38px;
+      height: 36px;
       padding: 0 8px;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #faf7f2;
       border: 2px solid #d7cfc2;
       box-shadow: 0 3px 0 #c5bba9;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       color: #3a322e;
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .key-cap.pressed,
@@ -150,6 +164,16 @@
           class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#2f7a57] text-white hover:bg-[#246346] active:scale-95 transition shadow-sm">
           눈꽃 팡!
         </button>
+        <input id="bgUploadInput" type="file" accept="image/*" class="hidden" />
+        <button id="bgUploadBtn" type="button"
+          class="paper-card px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#3f3731] hover:bg-[#fffdf9] active:scale-95 transition flex items-center gap-1.5">
+          <span>🖼️</span>
+          <span>배경 사진</span>
+        </button>
+        <button id="bgClearBtn" type="button"
+          class="hidden paper-card px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#a62b36] hover:bg-[#fffdf9] active:scale-95 transition">
+          배경 초기화
+        </button>
         <button id="resetBtn" type="button"
           class="paper-card px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#574d45] hover:bg-[#fffdf9] active:scale-95 transition">
           위치 초기화
@@ -158,20 +182,25 @@
     </header>
 
     <!-- Main Interactive Craft Desk Stage -->
-    <section class="craft-table rounded-3xl relative w-full" style="height: 490px;">
+    <section id="craftStage" class="craft-table rounded-2xl sm:rounded-3xl relative w-full">
+      <!-- Proximity Hug Prompt Badge -->
+      <div id="hugPromptBadge"
+        class="opacity-0 pointer-events-none transition-all duration-200 absolute top-11 sm:top-20 left-1/2 -translate-x-1/2 z-30 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#c93b47]/95 text-white text-[11px] sm:text-sm font-bold shadow-md whitespace-nowrap">
+        💕 가까워졌어요! Space / 눈꽃 팡!으로 껴안기
+      </div>
       <canvas id="fxCanvas"></canvas>
 
       <!-- Subtle Reference-style Title Overlay on Desk -->
-      <div class="absolute top-4 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full px-4">
-        <p class="text-xs sm:text-sm font-medium text-[#3b342f]/80 tracking-wide">Craft Templates</p>
-        <p id="stageTitle" class="font-craft text-2xl sm:text-3xl text-white tracking-wider"
+      <div class="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full px-3">
+        <p class="text-[10px] sm:text-sm font-medium text-[#3b342f]/80 tracking-wide">Craft Templates</p>
+        <p id="stageTitle" class="font-craft text-lg sm:text-3xl text-white tracking-wider leading-tight"
           style="text-shadow: 0 2px 6px rgba(44, 39, 37, 0.35), -1px -1px 0 rgba(44,39,37,0.35), 1px -1px 0 rgba(44,39,37,0.35), -1px 1px 0 rgba(44,39,37,0.35), 1px 1px 0 rgba(44,39,37,0.35);">
           Christmas Doll
         </p>
       </div>
 
       <!-- Full Stage SVG: Hands + Articulated Paper Dolls -->
-      <svg id="stageSvg" viewBox="0 0 920 490" class="w-full h-full block relative z-10" preserveAspectRatio="xMidYMid slice">
+      <svg id="stageSvg" viewBox="0 0 920 490" class="w-full h-full block relative z-10" preserveAspectRatio="xMidYMid meet">
         <defs>
           <!-- Green-and-white striped cuff pattern (left hand like reference photo!) -->
           <pattern id="stripedSleeve" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
@@ -226,14 +255,23 @@
 
         <!-- ==================== FEMALE SANTA PAPER DOLL (WASD) ==================== -->
         <g id="santaRoot" class="cutout-shadow" transform="translate(295, 250)">
-          <!-- Lower Body: Skirt + Belt + Boots -->
+          <!-- Lower Body: Skirt + Belt + Articulated Ballet Legs -->
           <g id="sLegs">
-            <!-- White die-cut paper border -->
-            <path d="M -56 18 Q 0 6 56 18 L 66 64 Q 58 70 43 70 L 53 94 Q 56 106 36 108 L 16 106 Q 8 102 6 88 L 2 76 L -2 76 L -6 88 Q -8 102 -16 106 L -36 108 Q -56 106 -53 94 L -43 70 Q -58 70 -66 64 Z"
+            <!-- Left Leg (articulated for ballet poses!) -->
+            <g id="sLeftLeg">
+              <path d="M -34 62 L -46 96 Q -48 105 -34 105 L -16 102 Q -11 97 -8 68 Z"
+                fill="#faf7f2" stroke="#faf7f2" stroke-width="11" stroke-linejoin="round" />
+              <path d="M -34 64 L -45 96 Q -47 103 -34 103 L -17 101 Q -12 97 -9 70 Z" fill="#2c2725" />
+            </g>
+            <!-- Right Leg (articulated for ballet poses!) -->
+            <g id="sRightLeg">
+              <path d="M 34 62 L 46 96 Q 48 105 34 105 L 16 102 Q 11 97 8 68 Z"
+                fill="#faf7f2" stroke="#faf7f2" stroke-width="11" stroke-linejoin="round" />
+              <path d="M 34 64 L 45 96 Q 47 103 34 103 L 17 101 Q 12 97 9 70 Z" fill="#2c2725" />
+            </g>
+            <!-- Skirt White die-cut paper border -->
+            <path d="M -56 18 Q 0 6 56 18 L 66 64 Q 0 78 -66 64 Z"
               fill="#faf7f2" stroke="#faf7f2" stroke-width="11" stroke-linejoin="round" />
-            <!-- Boots -->
-            <path d="M -34 64 L -45 96 Q -47 103 -34 103 L -17 101 Q -12 97 -9 70 Z" fill="#2c2725" />
-            <path d="M 34 64 L 45 96 Q 47 103 34 103 L 17 101 Q 12 97 9 70 Z" fill="#2c2725" />
             <!-- Paper tab crease -->
             <path d="M -18 72 L 18 72" stroke="#857b70" stroke-width="1.6" stroke-dasharray="3 2" />
             <!-- Flared Red Santa Skirt -->
@@ -292,6 +330,11 @@
 
             <!-- Santa Hat -->
             <path d="M -52 -86 Q -38 -132 0 -134 Q 38 -132 52 -86 Z" fill="#c93b47" />
+            <!-- Name on Santa Hat: 수연이 -->
+            <text x="0" y="-102" text-anchor="middle" fill="#faf7f2" font-size="16" font-weight="700"
+              style="font-family: 'Jua', 'Noto Sans KR', sans-serif; letter-spacing: 0.5px; paint-order: stroke; stroke: #8f232d; stroke-width: 2.5px;">
+              수연이
+            </text>
             <!-- Hat Soft Pinkish-White Fur Trim -->
             <rect x="-57" y="-96" width="114" height="19" rx="9.5" fill="#f6dedc" />
             <!-- Hat Pom-pom -->
@@ -336,6 +379,11 @@
             <!-- Cute Gold Bell -->
             <path d="M -9 22 Q 0 16 9 22 L 12 34 Q 0 38 -12 34 Z" fill="#eab949" />
             <circle cx="0" cy="36" r="3.5" fill="#d39e2b" />
+            <!-- Name on Rudolph Belly: 정우 -->
+            <text x="0" y="56" text-anchor="middle" fill="#faf7f2" font-size="17" font-weight="700"
+              style="font-family: 'Jua', 'Noto Sans KR', sans-serif; letter-spacing: 1px; paint-order: stroke; stroke: #6e4a38; stroke-width: 2.8px;">
+              정우
+            </text>
           </g>
 
           <!-- Accordion / Spring Paper Torso Strip -->
@@ -416,28 +464,57 @@
           <ellipse cx="0" cy="0" rx="22" ry="11" transform="rotate(18)" fill="#f0c4b0" stroke="rgba(140,95,75,0.22)" stroke-width="1.5" />
           <ellipse cx="-10" cy="-2" rx="6" ry="5" transform="rotate(18)" fill="#f8d9cb" opacity="0.7" />
         </g>
+
+        <!-- Paper-cutout Hug Heart Popup -->
+        <g id="hugHeartGroup" class="pointer-events-none cutout-shadow" opacity="0" transform="translate(460, 120) scale(0.5)">
+          <path d="M 0 18 C -26 -2 -34 -22 -18 -32 C -6 -39 0 -26 0 -22 C 0 -26 6 -39 18 -32 C 34 -22 26 -2 0 18 Z"
+            fill="#faf7f2" stroke="#faf7f2" stroke-width="10" stroke-linejoin="round" />
+          <path d="M 0 14 C -22 -3 -29 -20 -15 -28 C -5 -34 0 -23 0 -19 C 0 -23 5 -34 15 -28 C 29 -20 22 -3 0 14 Z"
+            fill="#e04b5a" />
+          <circle cx="-9" cy="-18" r="3.5" fill="#f7a8b0" opacity="0.8" />
+        </g>
+
+        <!-- Santa Ballet Move Paper Label -->
+        <g id="balletBadgeGroup" class="pointer-events-none cutout-shadow" opacity="0" transform="translate(295, 70)">
+          <rect x="-66" y="-16" width="132" height="30" rx="15" fill="#faf7f2" stroke="#c93b47" stroke-width="2.2" />
+          <text id="balletBadgeText" x="0" y="4" text-anchor="middle" fill="#a62b36" font-size="13" font-weight="700"
+            style="font-family: 'Jua', 'Noto Sans KR', sans-serif;">
+            🩰 피루엣 턴!
+          </text>
+        </g>
+
+        <!-- Rudolph Reaction Speech Bubble (우와! / 똥! / 오줌!) -->
+        <g id="rudolphBadgeGroup" class="pointer-events-none cutout-shadow" opacity="0" transform="translate(625, 95)">
+          <rect x="-54" y="-17" width="108" height="32" rx="16" fill="#faf7f2" stroke="#2f7a57" stroke-width="2.2" />
+          <polygon points="-6,15 6,15 0,23" fill="#faf7f2" stroke="#2f7a57" stroke-width="1.8" stroke-linejoin="round" />
+          <rect x="-7" y="12" width="14" height="4" fill="#faf7f2" />
+          <text id="rudolphBadgeText" x="0" y="4" text-anchor="middle" fill="#246346" font-size="14" font-weight="700"
+            style="font-family: 'Jua', 'Noto Sans KR', sans-serif;">
+            👏 우와!
+          </text>
+        </g>
       </svg>
 
       <!-- Bottom Keyboard Hint Bar -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-4 px-4 py-1.5 rounded-full bg-[#faf7f2]/92 border border-white shadow-sm text-xs font-semibold text-[#4a413b]">
-        <span><strong class="text-[#c93b47]">여자 산타:</strong> W A S D</span>
+      <div class="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-2 sm:gap-4 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#faf7f2]/92 border border-white shadow-sm text-[10px] sm:text-xs font-semibold text-[#4a413b] whitespace-nowrap">
+        <span><strong class="text-[#c93b47]">수연이:</strong> WASD</span>
         <span class="text-[#c6bcb0]">|</span>
-        <span><strong class="text-[#2f7a57]">루돌프:</strong> ↑ ↓ ← →</span>
+        <span><strong class="text-[#2f7a57]">정우:</strong> ↑↓←→</span>
         <span class="hidden sm:inline text-[#c6bcb0]">|</span>
-        <span class="hidden sm:inline"><strong>Space:</strong> 함께 흔들기</span>
+        <span class="hidden sm:inline"><strong>Space / 눈꽃 팡!:</strong> 발레 턴·포즈 🩰 · 가까이서 껴안기 💕</span>
       </div>
     </section>
 
-    <!-- Controls & On-screen Pad (for mouse/touch + visual key feedback) -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Controls & On-screen Pad (side-by-side on mobile for two-thumb play!) -->
+    <section class="grid grid-cols-2 gap-2.5 sm:gap-4">
       <!-- Female Santa Controls (WASD) -->
-      <div class="paper-card rounded-2xl p-4 flex items-center justify-between gap-4">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fae8ea] text-[#a62b36] mb-1">
-            왼손 조종 · WASD
+      <div class="paper-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+        <div class="text-center sm:text-left">
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#fae8ea] text-[#a62b36] mb-1">
+            수연이 · WASD
           </span>
-          <h2 class="font-bold text-base text-[#2c2725]">여자 산타 움직이기</h2>
-          <p class="text-xs text-[#6e6359] mt-0.5">키보드 W, A, S, D를 누르거나 버튼을 길게 눌러 왼손으로 흔들어 보세요.</p>
+          <h2 class="font-bold text-sm sm:text-base text-[#2c2725]">여자 산타</h2>
+          <p class="hidden sm:block text-xs text-[#6e6359] mt-0.5">W, A, S, D 또는 버튼으로 왼손 조종</p>
         </div>
         <div class="flex flex-col items-center gap-1.5 shrink-0">
           <button type="button" data-key="KeyW" class="key-cap">W</button>
@@ -450,13 +527,13 @@
       </div>
 
       <!-- Rudolph Controls (Arrow Keys) -->
-      <div class="paper-card rounded-2xl p-4 flex items-center justify-between gap-4">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#e6f3ec] text-[#246346] mb-1">
-            오른손 조종 · 방향키
+      <div class="paper-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+        <div class="text-center sm:text-left">
+          <span class="inline-block px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#e6f3ec] text-[#246346] mb-1">
+            정우 · 방향키
           </span>
-          <h2 class="font-bold text-base text-[#2c2725]">루돌프 움직이기</h2>
-          <p class="text-xs text-[#6e6359] mt-0.5">키보드 방향키(↑ ↓ ← →)를 누르거나 버튼을 눌러 오른손으로 움직여 보세요.</p>
+          <h2 class="font-bold text-sm sm:text-base text-[#2c2725]">루돌프</h2>
+          <p class="hidden sm:block text-xs text-[#6e6359] mt-0.5">방향키(↑↓←→) 또는 버튼으로 오른손 조종</p>
         </div>
         <div class="flex flex-col items-center gap-1.5 shrink-0">
           <button type="button" data-key="ArrowUp" class="key-cap key-cap-rudolph">↑</button>
@@ -481,12 +558,35 @@
       ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
     };
 
+    const BALLET_MOVES = [
+      { id: 'pirouette', label: '✨ 피루엣 턴!' },
+      { id: 'grand_jete', label: '🩰 그랑 주테 점프!' },
+      { id: 'arabesque', label: '🩰 아라베스크!' },
+      { id: 'attitude', label: '🩰 애티튜드 포즈!' },
+      { id: 'penche', label: '🩰 하이 킥 팡셰!' },
+      { id: 'tendu', label: '🩰 우아한 턴듀!' },
+    ];
+
     const appState = {
       autoDance: true,
       musicOn: false,
       phase: 0,
       shakeBoost: 0,
+      hugTimer: 0,
+      hugMidX: 460,
+      hugMidY: 255,
+      isNear: false,
+      balletTimer: 0,
+      balletDuration: 1.75,
+      balletMove: null,
+      lastBalletIdx: -1,
+      apartActionCount: 0,
+      rudolphAction: null, // 'clap' | 'poop' | 'pee'
+      rudolphTimer: 0,
+      rudolphDuration: 1.75,
+      rudolphSavedX: 625,
     };
+    const HUG_DISTANCE = 250;
 
     // Female Santa state (held by left hand)
     const santa = {
@@ -516,6 +616,12 @@
     const sRightArm = document.getElementById('sRightArm');
     const sSpring = document.getElementById('sSpring');
     const sLegs = document.getElementById('sLegs');
+    const sLeftLeg = document.getElementById('sLeftLeg');
+    const sRightLeg = document.getElementById('sRightLeg');
+    const balletBadgeGroup = document.getElementById('balletBadgeGroup');
+    const balletBadgeText = document.getElementById('balletBadgeText');
+    const rudolphBadgeGroup = document.getElementById('rudolphBadgeGroup');
+    const rudolphBadgeText = document.getElementById('rudolphBadgeText');
 
     const rudolphRoot = document.getElementById('rudolphRoot');
     const rHead = document.getElementById('rHead');
@@ -540,6 +646,12 @@
     const musicIcon = document.getElementById('musicIcon');
     const musicLabel = document.getElementById('musicLabel');
     const snowBurstBtn = document.getElementById('snowBurstBtn');
+    const bgUploadInput = document.getElementById('bgUploadInput');
+    const bgUploadBtn = document.getElementById('bgUploadBtn');
+    const bgClearBtn = document.getElementById('bgClearBtn');
+    const craftStage = document.getElementById('craftStage');
+    const hugPromptBadge = document.getElementById('hugPromptBadge');
+    const hugHeartGroup = document.getElementById('hugHeartGroup');
     const resetBtn = document.getElementById('resetBtn');
     const keyButtons = document.querySelectorAll('[data-key]');
 
@@ -618,23 +730,25 @@
       fxCanvas.height = Math.max(1, Math.floor(rect.height));
     }
 
-    function spawnBurst(nx, ny, count) {
-      const colors = ['#c93b47', '#2f7a57', '#eab949', '#faf7f2', '#f1c6c4'];
+    function spawnBurst(nx, ny, count, includeHearts = false) {
+      const colors = includeHearts
+        ? ['#e04b5a', '#f28b99', '#faf7f2', '#eab949', '#f7b2bc']
+        : ['#c93b47', '#2f7a57', '#eab949', '#faf7f2', '#f1c6c4'];
       const cx = fxCanvas.width * nx;
       const cy = fxCanvas.height * ny;
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 1.6 + Math.random() * 4;
+        const sp = 1.6 + Math.random() * 4.2;
         particles.push({
           x: cx, y: cy,
           vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 2,
-          size: 4.5 + Math.random() * 5.5,
+          vy: Math.sin(a) * sp - 2.3,
+          size: 5 + Math.random() * 6,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.16,
+          vrot: (Math.random() - 0.5) * 0.14,
           color: colors[i % colors.length],
-          kind: 'confetti',
-          life: 85 + Math.random() * 40,
+          kind: includeHearts && i % 2 === 0 ? 'heart' : 'confetti',
+          life: 95 + Math.random() * 45,
         });
       }
     }
@@ -664,7 +778,7 @@
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vrot;
-        if (p.kind === 'confetti') {
+        if (p.kind === 'confetti' || p.kind === 'heart') {
           p.vy += 0.08;
           p.life -= 1;
           if (p.life <= 0 || p.y > fxCanvas.height + 20) {
@@ -682,6 +796,13 @@
         if (p.kind === 'snow') {
           fxCtx.beginPath();
           fxCtx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else if (p.kind === 'heart') {
+          const s = p.size * 0.65;
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, s * 0.7);
+          fxCtx.bezierCurveTo(-s * 1.2, -s * 0.2, -s * 1.1, -s * 1.2, 0, -s * 0.45);
+          fxCtx.bezierCurveTo(s * 1.1, -s * 1.2, s * 1.2, -s * 0.2, 0, s * 0.7);
           fxCtx.fill();
         } else {
           fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
@@ -803,22 +924,210 @@
       rightThumbGroup.setAttribute('transform', `translate(${(gripX - 10).toFixed(1)}, ${(gripY + 10).toFixed(1)}) rotate(${handRot.toFixed(1)})`);
     }
 
-    function applyPaperDoll(root, head, leftArm, rightArm, spring, legs, pose) {
-      root.setAttribute('transform', `translate(${pose.drawX.toFixed(1)}, ${pose.drawY.toFixed(1)}) rotate(${pose.bodyTilt.toFixed(2)})`);
+    function applyPaperDoll(root, head, leftArm, rightArm, spring, legs, pose, leftLegEl, rightLegEl) {
+      const sx = pose.scaleX !== undefined ? pose.scaleX : 1;
+      root.setAttribute('transform', `translate(${pose.drawX.toFixed(1)}, ${pose.drawY.toFixed(1)}) rotate(${pose.bodyTilt.toFixed(2)}) scale(${sx.toFixed(3)}, 1)`);
       head.setAttribute('transform', `translate(${(pose.headAngle * 0.35).toFixed(1)}, ${pose.headOffsetY.toFixed(1)}) rotate(${pose.headAngle.toFixed(2)} 0 -22)`);
 
       const springScaleY = Math.max(0.82, Math.min(1.24, 1 - pose.headOffsetY * 0.018));
       const springSkew = Math.max(-22, Math.min(22, pose.headAngle * 0.65));
       spring.setAttribute('transform', `translate(0, 18) skewX(${springSkew.toFixed(2)}) scale(1, ${springScaleY.toFixed(3)}) translate(0, -18)`);
 
-      leftArm.setAttribute('transform', `rotate(${(-10 + pose.flap).toFixed(2)} -25 -10)`);
-      rightArm.setAttribute('transform', `rotate(${(10 - pose.flap).toFixed(2)} 25 -10)`);
+      const lRot = pose.leftArmRot !== undefined ? pose.leftArmRot : (-10 + pose.flap);
+      const rRot = pose.rightArmRot !== undefined ? pose.rightArmRot : (10 - pose.flap);
+      leftArm.setAttribute('transform', `rotate(${lRot.toFixed(2)} -25 -10)`);
+      rightArm.setAttribute('transform', `rotate(${rRot.toFixed(2)} 25 -10)`);
       legs.setAttribute('transform', `rotate(${(-pose.headAngle * 0.22).toFixed(2)} 0 22)`);
+
+      if (leftLegEl && rightLegEl) {
+        const llRot = pose.leftLegRot !== undefined ? pose.leftLegRot : 0;
+        const rlRot = pose.rightLegRot !== undefined ? pose.rightLegRot : 0;
+        leftLegEl.setAttribute('transform', `rotate(${llRot.toFixed(2)} -20 64)`);
+        rightLegEl.setAttribute('transform', `rotate(${rlRot.toFixed(2)} 20 64)`);
+      }
     }
 
     // --- Main Animation Loop ---
     let lastTime = performance.now();
     let rafId = null;
+
+    function triggerSpaceOrSnow() {
+      const dist = Math.hypot(santa.x - rudolph.x, santa.y - rudolph.y);
+      if (dist <= HUG_DISTANCE) {
+        // Trigger warm hug!
+        appState.balletTimer = 0;
+      appState.rudolphTimer = 0;
+        appState.rudolphTimer = 0;
+        appState.hugTimer = 2.6;
+        appState.hugMidX = Math.max(210, Math.min(STAGE_W - 210, (santa.x + rudolph.x) / 2));
+        appState.hugMidY = Math.max(175, Math.min(STAGE_H - 125, (santa.y + rudolph.y) / 2));
+        spawnBurst(appState.hugMidX / STAGE_W, Math.max(0.15, (appState.hugMidY - 90) / STAGE_H), 28, true);
+      } else {
+        // Pick a random ballet turn or pose for Santa (avoid immediate repeat)
+        let idx = Math.floor(Math.random() * BALLET_MOVES.length);
+        if (idx === appState.lastBalletIdx) {
+          idx = (idx + 1) % BALLET_MOVES.length;
+        }
+        appState.lastBalletIdx = idx;
+        appState.balletMove = BALLET_MOVES[idx];
+        appState.balletDuration = appState.balletMove.id === 'pirouette' ? 1.55 : 1.85;
+        appState.balletTimer = appState.balletDuration;
+        balletBadgeText.textContent = appState.balletMove.label;
+
+        // Rudolph reaction: every 5th time alternates between 똥! and 오줌!, otherwise 우와! + clap
+        appState.apartActionCount += 1;
+        appState.rudolphSavedX = rudolph.x;
+        if (appState.apartActionCount % 10 === 5) {
+          appState.rudolphAction = 'poop';
+          appState.rudolphDuration = 2.6;
+          appState.rudolphTimer = 2.6;
+          rudolphBadgeText.textContent = '💩 똥!';
+        } else if (appState.apartActionCount % 10 === 0) {
+          appState.rudolphAction = 'pee';
+          appState.rudolphDuration = 2.6;
+          appState.rudolphTimer = 2.6;
+          rudolphBadgeText.textContent = '💦 오줌!';
+        } else {
+          appState.rudolphAction = 'clap';
+          appState.rudolphDuration = appState.balletDuration;
+          appState.rudolphTimer = appState.balletDuration;
+          rudolphBadgeText.textContent = '👏 우와!';
+        }
+
+        appState.shakeBoost = 0.55;
+        spawnBurst(santa.x / STAGE_W, Math.max(0.18, (santa.y - 70) / STAGE_H), 22, false);
+        spawnBurst(rudolph.x / STAGE_W, Math.max(0.2, (rudolph.y - 60) / STAGE_H), 14, false);
+      }
+    }
+
+    function applyRudolphReaction(basePose, action, progress) {
+      const p = { ...basePose };
+      if (action === 'clap') {
+        // Enthusiastic clapping while admiring Santa!
+        const clapWave = Math.sin(progress * Math.PI * 14);
+        const env = Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI);
+        p.drawY -= Math.abs(clapWave) * 8 * env;
+        p.bodyTilt = -7 * env + clapWave * 3;
+        p.headAngle = -10 * env + clapWave * 5;
+        p.headOffsetY = -4 * env;
+        // Both arms swing inward toward center to clap!
+        p.leftArmRot = -38 - clapWave * 24;
+        p.rightArmRot = 38 + clapWave * 24;
+      } else if (action === 'poop' || action === 'pee') {
+        // Phase 1 (0~0.24): startled wiggle with 똥!/오줌! bubble
+        // Phase 2 (0.24~0.52): zoom off-screen to the right!
+        // Phase 3 (0.52~0.72): briefly off-screen
+        // Phase 4 (0.72~1.0): smoothly return from the right!
+        const offScreenX = STAGE_W + 210;
+        const startX = appState.rudolphSavedX;
+
+        if (progress < 0.24) {
+          const t = progress / 0.24;
+          const jiggle = Math.sin(t * Math.PI * 6);
+          p.drawX = startX + jiggle * 6;
+          p.drawY -= Math.abs(jiggle) * 10;
+          p.bodyTilt = jiggle * 12;
+          p.headAngle = jiggle * 16;
+          p.leftArmRot = 40;
+          p.rightArmRot = -40;
+        } else if (progress < 0.52) {
+          const t = (progress - 0.24) / 0.28;
+          const easeIn = t * t;
+          p.drawX = startX + (offScreenX - startX) * easeIn;
+          p.drawY -= Math.sin(t * Math.PI * 4) * 10;
+          p.bodyTilt = 22;
+          p.headAngle = -18;
+          p.leftArmRot = 45 + Math.sin(t * Math.PI * 8) * 28;
+          p.rightArmRot = -45 - Math.sin(t * Math.PI * 8) * 28;
+        } else if (progress < 0.72) {
+          p.drawX = offScreenX;
+          p.bodyTilt = 0;
+          p.headAngle = 0;
+        } else {
+          const t = (progress - 0.72) / 0.28;
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          p.drawX = offScreenX + (startX - offScreenX) * easeOut;
+          p.drawY -= Math.sin(t * Math.PI) * 14;
+          p.bodyTilt = -12 * (1 - t);
+          p.headAngle = 10 * (1 - t);
+          p.leftArmRot = -18 * (1 - t);
+          p.rightArmRot = 18 * (1 - t);
+        }
+      }
+      return p;
+    }
+
+    function applySantaBalletPose(basePose, moveId, progress) {
+      // Smooth envelope: rise in, hold gracefully, ease out
+      const env = Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI);
+      const holdEnv = Math.min(1, env * 1.45);
+      const p = { ...basePose, scaleX: 1, leftLegRot: 0, rightLegRot: 0 };
+
+      if (moveId === 'pirouette') {
+        // 2 full 360-degree paper-cutout pirouette turns!
+        const spinAngle = progress * Math.PI * 4;
+        const sx = Math.cos(spinAngle);
+        p.scaleX = Math.abs(sx) < 0.08 ? (sx >= 0 ? 0.08 : -0.08) : sx;
+        p.drawY -= env * 34;
+        p.bodyTilt = Math.sin(spinAngle) * 8;
+        p.headAngle = Math.sin(spinAngle) * 10;
+        p.headOffsetY = -env * 8;
+        // Graceful high crown arms + passé leg
+        p.leftArmRot = 62 * holdEnv;
+        p.rightArmRot = -62 * holdEnv;
+        p.leftLegRot = -8 * holdEnv;
+        p.rightLegRot = -38 * holdEnv;
+      } else if (moveId === 'grand_jete') {
+        // Soaring split leap (top-right / top-left pose in reference)
+        p.drawY -= env * 62;
+        p.bodyTilt = 14 * holdEnv;
+        p.headAngle = -10 * holdEnv;
+        p.headOffsetY = -env * 10;
+        p.leftArmRot = 58 * holdEnv;
+        p.rightArmRot = -38 * holdEnv;
+        p.leftLegRot = 66 * holdEnv;
+        p.rightLegRot = -66 * holdEnv;
+      } else if (moveId === 'arabesque') {
+        // Classic arabesque (bottom-center pose in reference)
+        p.drawY -= env * 22;
+        p.bodyTilt = -18 * holdEnv;
+        p.headAngle = 14 * holdEnv;
+        p.headOffsetY = -env * 5;
+        p.leftArmRot = 36 * holdEnv;
+        p.rightArmRot = -18 * holdEnv;
+        p.leftLegRot = 6 * holdEnv;
+        p.rightLegRot = -74 * holdEnv;
+      } else if (moveId === 'attitude') {
+        // Graceful high attitude (bottom-left / bottom-right pose)
+        p.drawY -= env * 28;
+        p.bodyTilt = 12 * holdEnv;
+        p.headAngle = -14 * holdEnv;
+        p.leftArmRot = 68 * holdEnv;
+        p.rightArmRot = 14 * holdEnv;
+        p.leftLegRot = 62 * holdEnv;
+        p.rightLegRot = -6 * holdEnv;
+      } else if (moveId === 'penche') {
+        // Dramatic arched high-kick leap (top-center pose)
+        p.drawY -= env * 52;
+        p.bodyTilt = -24 * holdEnv;
+        p.headAngle = -18 * holdEnv;
+        p.headOffsetY = -env * 9;
+        p.leftArmRot = 72 * holdEnv;
+        p.rightArmRot = -68 * holdEnv;
+        p.leftLegRot = 34 * holdEnv;
+        p.rightLegRot = -86 * holdEnv;
+      } else if (moveId === 'tendu') {
+        // Elegant wide-arm ballet tendu (middle row poses)
+        p.drawY -= env * 16;
+        p.bodyTilt = -6 * holdEnv;
+        p.headAngle = 12 * holdEnv;
+        p.leftArmRot = 12 * holdEnv;
+        p.rightArmRot = -12 * holdEnv;
+        p.leftLegRot = 4 * holdEnv;
+        p.rightLegRot = -42 * holdEnv;
+      }
+      return p;
+    }
 
     function animate(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -828,20 +1137,118 @@
       if (appState.shakeBoost > 0) {
         appState.shakeBoost = Math.max(0, appState.shakeBoost - dt * 1.45);
       }
+      if (appState.hugTimer > 0) {
+        appState.hugTimer = Math.max(0, appState.hugTimer - dt);
+      }
+      if (appState.balletTimer > 0) {
+        appState.balletTimer = Math.max(0, appState.balletTimer - dt);
+      }
+      if (appState.rudolphTimer > 0) {
+        appState.rudolphTimer = Math.max(0, appState.rudolphTimer - dt);
+      }
 
       const santaInX = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
       const santaInY = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0);
-
       const rudolphInX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
       const rudolphInY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
 
-      const sPose = updateCharacter(santa, santaInX, santaInY, dt, appState.phase, false);
-      const rPose = updateCharacter(rudolph, rudolphInX, rudolphInY, dt, appState.phase, true);
+      // Cancel hug early if user actively moves away strongly
+      if (appState.hugTimer > 0 && appState.hugTimer < 2.2 && (santaInX || santaInY || rudolphInX || rudolphInY)) {
+        appState.hugTimer = 0;
+      appState.balletTimer = 0;
+      }
+
+      let sPose;
+      let rPose;
+
+      if (appState.hugTimer > 0) {
+        // Smoothly pull Santa & Rudolph together into a warm hug!
+        const sTargetX = appState.hugMidX - 46;
+        const rTargetX = appState.hugMidX + 46;
+        const targetY = appState.hugMidY;
+
+        santa.x += (sTargetX - santa.x) * Math.min(1, 9 * dt);
+        santa.y += (targetY - santa.y) * Math.min(1, 9 * dt);
+        rudolph.x += (rTargetX - rudolph.x) * Math.min(1, 9 * dt);
+        rudolph.y += (targetY - rudolph.y) * Math.min(1, 9 * dt);
+
+        const sway = Math.sin(appState.phase * 1.4) * 5;
+        const squeeze = Math.sin(appState.phase * 2.8) * 3;
+
+        sPose = {
+          drawX: santa.x + squeeze * 0.4,
+          drawY: santa.y - Math.abs(sway) * 0.7,
+          bodyTilt: 12 + sway * 0.6,
+          headAngle: 16 + sway,
+          headOffsetY: -3,
+          flap: 0,
+          leftArmRot: -28 + sway,
+          rightArmRot: 48 + squeeze * 2,
+        };
+        rPose = {
+          drawX: rudolph.x - squeeze * 0.4,
+          drawY: rudolph.y - Math.abs(sway) * 0.7,
+          bodyTilt: -12 + sway * 0.6,
+          headAngle: -16 + sway,
+          headOffsetY: -3,
+          flap: 0,
+          leftArmRot: -48 - squeeze * 2,
+          rightArmRot: 28 + sway,
+        };
+
+        // Show floating paper heart above them
+        const heartScale = 0.85 + Math.sin(appState.phase * 3) * 0.14;
+        const heartY = targetY - 155 + Math.sin(appState.phase * 2) * 6;
+        hugHeartGroup.setAttribute('opacity', '1');
+        hugHeartGroup.setAttribute('transform', `translate(${appState.hugMidX.toFixed(1)}, ${heartY.toFixed(1)}) scale(${heartScale.toFixed(2)})`);
+      } else {
+        hugHeartGroup.setAttribute('opacity', '0');
+        sPose = updateCharacter(santa, santaInX, santaInY, dt, appState.phase, false);
+        rPose = updateCharacter(rudolph, rudolphInX, rudolphInY, dt, appState.phase, true);
+
+        if (appState.balletTimer > 0 && appState.balletMove) {
+          const progress = 1 - (appState.balletTimer / appState.balletDuration);
+          sPose = applySantaBalletPose(sPose, appState.balletMove.id, progress);
+          balletBadgeGroup.setAttribute('opacity', '1');
+          balletBadgeGroup.setAttribute('transform', `translate(${sPose.drawX.toFixed(1)}, ${Math.max(46, sPose.drawY - 168).toFixed(1)})`);
+        } else {
+          balletBadgeGroup.setAttribute('opacity', '0');
+        }
+
+        if (appState.rudolphTimer > 0 && appState.rudolphAction) {
+          const rProgress = 1 - (appState.rudolphTimer / appState.rudolphDuration);
+          rPose = applyRudolphReaction(rPose, appState.rudolphAction, rProgress);
+          const showBubble = appState.rudolphAction === 'clap' || rProgress < 0.52;
+          if (showBubble) {
+            const bx = Math.min(STAGE_W - 68, rPose.drawX);
+            rudolphBadgeGroup.setAttribute('opacity', '1');
+            rudolphBadgeGroup.setAttribute('transform', `translate(${bx.toFixed(1)}, ${Math.max(46, rPose.drawY - 168).toFixed(1)})`);
+          } else {
+            rudolphBadgeGroup.setAttribute('opacity', '0');
+          }
+        } else {
+          rudolphBadgeGroup.setAttribute('opacity', '0');
+        }
+      }
+
+      if (appState.hugTimer > 0) {
+        balletBadgeGroup.setAttribute('opacity', '0');
+        rudolphBadgeGroup.setAttribute('opacity', '0');
+      }
+
+      // Check proximity for hug prompt badge
+      const dist = Math.hypot(santa.x - rudolph.x, santa.y - rudolph.y);
+      const nearNow = dist <= HUG_DISTANCE && appState.hugTimer <= 0;
+      if (nearNow !== appState.isNear) {
+        appState.isNear = nearNow;
+        hugPromptBadge.classList.toggle('opacity-100', nearNow);
+        hugPromptBadge.classList.toggle('opacity-0', !nearNow);
+      }
 
       renderLeftHand(sPose.drawX, sPose.drawY, sPose.bodyTilt);
       renderRightHand(rPose.drawX, rPose.drawY, rPose.bodyTilt);
 
-      applyPaperDoll(santaRoot, sHead, sLeftArm, sRightArm, sSpring, sLegs, sPose);
+      applyPaperDoll(santaRoot, sHead, sLeftArm, sRightArm, sSpring, sLegs, sPose, sLeftLeg, sRightLeg);
       applyPaperDoll(rudolphRoot, rHead, rLeftArm, rRightArm, rSpring, rLegs, rPose);
 
       drawParticles();
@@ -861,9 +1268,7 @@
         syncKeyVisual(e.code, true);
       } else if (e.code === 'Space') {
         e.preventDefault();
-        appState.shakeBoost = 1.0;
-        spawnBurst(0.32, 0.42, 14);
-        spawnBurst(0.68, 0.45, 14);
+        triggerSpaceOrSnow();
       }
     });
 
@@ -909,12 +1314,41 @@
     musicBtn.addEventListener('click', toggleMusic);
 
     snowBurstBtn.addEventListener('click', () => {
-      appState.shakeBoost = 0.9;
-      spawnBurst(0.32, 0.35, 22);
-      spawnBurst(0.68, 0.35, 22);
+      triggerSpaceOrSnow();
+    });
+
+    bgUploadBtn.addEventListener('click', () => {
+      bgUploadInput.click();
+    });
+
+    bgUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target && ev.target.result;
+        if (typeof dataUrl === 'string') {
+          craftStage.style.backgroundImage = `url("${dataUrl}")`;
+          craftStage.style.backgroundSize = 'cover';
+          craftStage.style.backgroundPosition = 'center';
+          craftStage.style.backgroundRepeat = 'no-repeat';
+          bgClearBtn.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    bgClearBtn.addEventListener('click', () => {
+      craftStage.style.backgroundImage = '';
+      craftStage.style.backgroundSize = '';
+      craftStage.style.backgroundPosition = '';
+      craftStage.style.backgroundRepeat = '';
+      bgUploadInput.value = '';
+      bgClearBtn.classList.add('hidden');
     });
 
     resetBtn.addEventListener('click', () => {
+      appState.hugTimer = 0;
       santa.x = santa.baseX;
       santa.y = santa.baseY;
       santa.vx = 0;
